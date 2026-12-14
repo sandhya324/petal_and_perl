@@ -1,8 +1,6 @@
 const API_URL = "http://localhost:5000";
 
 //---------- Login API -----------------
-
-
 export async function loginUser(email, password) {
     try {
         const response = await fetch(
@@ -54,6 +52,35 @@ export async function getProducts() {
 
     return result.data;
 }
+
+
+
+// UPDATE PRODUCT
+export async function updateProduct(id, productData) {
+
+    const response = await fetch(
+        `${API_URL}/api/products/${id}`,
+        {
+            method: "PUT",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(productData)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to update product");
+    }
+
+    return data;
+}
+
+
 
 // Get a single product by ID
 export async function getProductById(id) {
@@ -208,4 +235,30 @@ export async function getMyOrders(token) {
     }
 
     return data.orders;
+}
+
+
+
+// POST product
+export async function addProduct(productData) {
+
+    const response = await fetch(`${API_URL}/api/products`, {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(productData)
+
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Failed to add product");
+    }
+
+    return data;
 }

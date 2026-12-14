@@ -1,68 +1,221 @@
-
 import { useEffect, useState } from "react";
-import { getProducts } from "./api";
+import { getProducts, updateProduct } from "./api";
 
 function ProductTest() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadProducts() {
-      try {
-        const data = await getProducts();
+    const [products, setProducts] = useState([]);
 
-        console.log("API Response:", data);
+    const [loading, setLoading] = useState(true);
 
-        // Extract the products array
-        setProducts(data.data);
+    const [error, setError] = useState("");
 
-      } catch (err) {
-        console.error(err);
-        setError(err.message);
+    // Stores the product currently being edited
+    const [editingProduct, setEditingProduct] = useState(null);
 
-      } finally {
-        setLoading(false);
-      }
+    // Stores updated form values
+    const [formData, setFormData] = useState({
+        name: "",
+        price: "",
+        stock: ""
+    });
+
+    const [saving, setSaving] = useState(false);
+
+    // Fetch products
+    useEffect(() => {
+
+        async function loadProducts() {
+
+            try {
+
+                const data = await getProducts();
+
+                setProducts(data);
+
+            } catch (err) {
+
+                setError(err.message);
+
+            } finally {
+
+                setLoading(false);
+
+            }
+        }
+
+        loadProducts();
+
+    }, []);
+
+    // Open edit form
+    const handleEdit = (product) => {
+
+        setEditingProduct(product);
+
+        setFormData({
+            name: product.name,
+            price: product.price,
+            stock: product.stock
+        });
+
+    };
+
+    // Handle input changes
+    const handleChange = (e) => {
+
+        const { name, value } = e.target;
+
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value
+        }));
+
+    };
+
+    // Save updated product
+    const handleUpdate = async (e) => {
+
+        e.preventDefault();
+
+        try {
+
+            setSaving(true);
+            setError("");
+
+            const result = await updateProduct(
+                editingProduct._id,
+                {
+                    name: formData.name.trim(),
+                    price: Number(formData.price),
+                    stock: Number(formData.stock)
+                }
+            );
+
+            // Update React state
+            setProducts((prev) =>
+                prev.map((product) =>
+                    product._id === editingProduct._id
+                        ? result.product
+                        : product
+                )
+            );
+
+            // Close edit form
+            setEditingProduct(null);
+
+            alert("Product updated successfully!");
+
+        } catch (err) {
+
+            setError(err.message);
+
+        } finally {
+
+            setSaving(false);
+
+        }
+
+    };
+
+    if (loading) {
+        return <p>Loading products...</p>;
     }
 
-    loadProducts();
-  }, []);
+    if (error && products.length === 0) {
+        return <p>Error: {error}</p>;
+    }
 
-  if (loading) {
-    return <p>Loading products...</p>;
-  }
+    return (
 
-  if (error) {
-    return <p>Error: {error}</p>;
-  }
+        <div>
 
-  if (products.length === 0) {
-    return <p>No products available.</p>;
-  }
+            <h2>Petal & Purl Products</h2>
 
-  return (
-    <div>
-      <h2>Petal & Purl Products</h2>
+            {products.map((product) => (
 
-      <p>Total Products: {products.length}</p>
+                <div key={product._id}>
 
-      {products.map((product) => (
-        <div key={product._id}>
-          <h3>{product.name}</h3>
-          <p>Price: ₹{product.price}</p>
+                    <h3>{product.name}</h3>
 
-          {product.stock > 0 ? (
-            <p style={{color: "green"}}>In Stock</p>
-          ) : 
-          (<p style={{color: "red"}}>Out of Stock</p>)}
-      
-          <p>Stock: {product.stock}</p>
-          <p>Category: {product.category}</p>
+                    <p>Price: ₹{product.price}</p>
+
+                    <p>Stock: {product.stock}</p>
+
+                    <button onClick={() => handleEdit(product)}>
+                        Edit Product
+                    </button>
+
+                    <hr />
+
+                </div>
+
+            ))}
+
+            {editingProduct && (
+
+                <div>
+
+                    <h2>Edit Product</h2>
+
+                    <form onSubmit={handleUpdate}>
+
+                        <input
+                            type="text"
+                            name="name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            placeholder="Product Name"
+                            required
+                        />
+
+                        <br /><br />
+
+                        <input
+                            type="number"
+                            name="price"
+                            value={formData.price}
+                            onChange={handleChange}
+                            placeholder="Price"
+                            min="0"
+                            required
+                        />
+
+                        <br /><br />
+
+                        <input
+                            type="number"
+                            name="stock"
+                            value={formData.stock}
+                            onChange={handleChange}
+                            placeholder="Stock"
+                            min="0"
+                            required
+                        />
+
+                        <br /><br />
+
+                        <button type="submit" disabled={saving}>
+                            {saving ? "Saving..." : "Save Changes"}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setEditingProduct(null)}
+                        >
+                            Cancel
+                        </button>
+
+                    </form>
+
+                </div>
+
+            )}
+
+            {error && <p>Error: {error}</p>}
+
         </div>
-      ))}
-    </div>
-  );
+
+    );
 }
 
 export default ProductTest;
