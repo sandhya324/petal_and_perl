@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function AdminLogin() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -8,7 +11,7 @@ function AdminLogin() {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/login", {
+      const response = await fetch("http://localhost:5000/api/auth/admin/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,6 +77,7 @@ function AdminLogin() {
 
           <button
             type="submit"
+            // onClick={()=> navigate("/admin/dashboard")}
             className="bg-[#B0886A] text-white mx-2 rounded-full px-6 py-1.5 hover:bg-[#9F5B69] transition-transform duration-300 ease-out hover:-translate-y-1 border border-[#BFAEA5] disabled:opacity-60"
           >
             Admin Login

@@ -32,11 +32,12 @@ const Login = ({ setShowLogin, currState, setLoginState, setUser }) => {
 
         // Clear registration fields
         resetForm();
+        
+        setShowLogin(false);
 
         // Switch to dashboard
         navigate("/user-dashboard");
 
-        return;
       }
 
       // Login API

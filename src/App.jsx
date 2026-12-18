@@ -35,6 +35,7 @@ import AdminLogin from "./AdminPages/AdminLogin/AdminLogin.jsx";
 import AdminDashboard from "./AdminPages/AdminDashboard/AdminDashboard.jsx";
 import ProtectedAdminRoute from "./AdminPages/ProtectedAdminRoute/ProtectedAdminRoute.jsx";
 import AddProduct from "./AdminPages/AddProduct/AddProduct.jsx";
+import AdminNavbar from "./AdminPages/AdminNavbar/AdminNavbar.jsx";
 
 
 const AppContent = ({
@@ -72,9 +73,11 @@ const AppContent = ({
 
         {/* Admin Routes */}
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/navbar" element={<AdminNavbar />} />
 
         <Route element={<ProtectedAdminRoute />}>
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard"
+           element={<AdminDashboard />} />
           <Route path="/admin/add-product" element={<AddProduct />} />
         </Route>
 
