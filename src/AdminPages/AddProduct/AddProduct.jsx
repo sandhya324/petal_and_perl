@@ -73,7 +73,7 @@ function AddProduct() {
 
     return (
 
-        <div className="min-h-[70vh] px-4 py-12 sm:px-6">
+        <div className="min-h-[70vh] px-4 py-12 sm:px-6 ml-64">
 
             <div className="max-w-3xl mx-auto">
 

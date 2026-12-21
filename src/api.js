@@ -206,36 +206,3 @@ export async function addProduct(productData) {
 
   return data;
 }
-
-
-
-
-
-// Admin API
-// export async function loginAdmin(email, password) {
-//   try {
-//     const response = await fetch(`${API_URL}/api/auth/admin/login`, {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-
-//       body: JSON.stringify({
-//         email,
-//         password,
-//       }),
-//     });
-
-//     const data = await response.json();
-//     console.log("Backend response:", data);
-//     console.log("HTTP status:", response.status);
-
-//     if (!response.ok) {
-//       throw new Error(data.message || data.error || "Login failed");
-//     }
-//     return data;
-//   } catch (error) {
-//     console.error("Login API error:", error);
-//     throw error;
-//   }
-// }

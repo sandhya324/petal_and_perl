@@ -2,136 +2,190 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { assets } from "../../assets/assets";
 
 import { MdDashboard, MdOutlineRateReview } from "react-icons/md";
-import { FaBoxOpen } from "react-icons/fa6";
-import { FaShoppingBasket, FaUsers } from "react-icons/fa";
+import { FaBoxOpen, FaShoppingBasket, FaUsers } from "react-icons/fa";
 import { IoMdAnalytics, IoMdSettings } from "react-icons/io";
 import { CgWebsite } from "react-icons/cg";
+import { FiLogOut } from "react-icons/fi";
 
 const AdminNavbar = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
+    const confirmLogout = window.confirm("Are you sure you want to logout?");
+
+    if (!confirmLogout) return;
+
     localStorage.removeItem("adminToken");
-    navigate("/admin/login");
+    navigate("/admin/login", { replace: true });
   };
 
   return (
-    <div>
-      <nav
-        style={{
-          backgroundImage: `url(${assets.wallpaper_3})`,
-        }}
-        className="relative items-center p-4 w-80 h-full rounded-r-4xl my-2"
-      >
-        <div className="flex items-center gap-3 my-5">
-          <div className="size-18 rounded-full overflow-hidden shrink-0">
-            <img
-              src={assets.logo}
-              alt="logo"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="admin-info">
-            <p className="text-[#4A3835] text-lg font-semibold leading-tight">
-              Admin Name
-            </p>
-            <p className="text-[#9F5B69] font-medium">Petal & Purl</p>
-          </div>
+    <aside
+      style={{
+        backgroundImage: `url(${assets.wallpaper_3})`,
+      }}
+      className="fixed left-0 top-3 w-64 h-[calc(100vh-24px)] flex flex-col p-4 rounded-r-3xl border border-[#EBD5D5] shadow-lg bg-cover bg-center z-50"
+    >
+      {/* Admin Profile */}
+      <div className="flex items-center gap-3 pb-4 border-b border-[#DCC4C0] shrink-0">
+        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-[#E8B5C5]">
+          <img
+            src={assets.logo}
+            alt="logo"
+            className="w-full h-full object-cover"
+          />
         </div>
 
-        <div className="nav-links flex flex-col gap-4 my-10 text-lg">
+        <div>
+          <h2 className="text-[#4A3835] text-base font-bold">Admin Panel</h2>
+
+          <p className="text-[#9F5B69] text-sm font-medium">Petal & Purl</p>
+
+          <span className="text-xs text-[#705653]">Administrator</span>
+        </div>
+      </div>
+
+      {/* Main Navigation */}
+      <div className="mt-4 flex-1">
+        <p className="text-xs font-bold tracking-widest text-[#8D6B68] uppercase mb-3 px-3">
+          Main Menu
+        </p>
+
+        <nav className="flex flex-col gap-1.5 text-sm">
           <NavLink
             to="/admin/dashboard"
-            className="hover:text-[#B84F70] flex gap-2 items-center"
+            end
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <MdDashboard />
-            </span>
+            <MdDashboard size={19} />
             Dashboard
           </NavLink>
 
           <NavLink
             to="/admin/add-product"
-            className="hover:text-[#B84F70] flex gap-2 items-center"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <FaBoxOpen />
-            </span>
+            <FaBoxOpen size={19} />
             Products
           </NavLink>
 
           <NavLink
-            to=""
-            className="hover:text-[#B84F70] flex gap-2 items-center"
+            to="/admin/orders"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <FaShoppingBasket />
-            </span>
+            <FaShoppingBasket size={19} />
             Orders
           </NavLink>
 
           <NavLink
-            to=""
-            className="hover:text-[#B84F70] flex gap-2 items-center"
+            to="/admin/customers"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <FaUsers />
-            </span>
+            <FaUsers size={19} />
             Customers
           </NavLink>
 
           <NavLink
-            to=""
-            className="hover:text-[#B84F70] flex gap-2 items-center"
+            to="/admin/reviews"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <MdOutlineRateReview />
-            </span>
+            <MdOutlineRateReview size={19} />
             Reviews
           </NavLink>
 
           <NavLink
-            to=""
-            className="hover:text-[#B84F70] flex gap-2 items-center"
+            to="/admin/analytics"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <IoMdAnalytics />
-            </span>
+            <IoMdAnalytics size={19} />
             Analytics
           </NavLink>
 
           <NavLink
-            to=""
-            className="hover:text-[#B84F70] flex gap-2 items-center "
+            to="/admin/settings"
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
+              ${
+                isActive
+                  ? "bg-[#F8DDE5] text-[#A63D61] font-semibold"
+                  : "text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61]"
+              }`
+            }
           >
-            <span>
-              <IoMdSettings />
-            </span>
-            Setting
+            <IoMdSettings size={19} />
+            Settings
           </NavLink>
-        </div>
+        </nav>
+      </div>
 
-        <div className="flex flex-col">
-          <NavLink
-            to="/"
-            className="hover:text-[#B84F70] my-4 mt-10 flex gap-2 items-center text-lg"
-          >
-            <span>
-              <CgWebsite />
-            </span>
-            View Website
-          </NavLink>
+      {/* Bottom Actions */}
+      <div className="border-t border-[#DCC4C0] pt-3 mt-2 flex flex-col gap-2 shrink-0">
+        <p className="text-xs font-bold tracking-widest text-[#8D6B68] uppercase px-3 mb-1">
+          Other
+        </p>
 
-          <button
-            onClick={handleLogout}
-            style={{ backgroundImage: `url(${assets.wallpaper_2})` }}
-            className="bg-cover bg-no-repeat bg-center rounded-full px-6 py-1.5 text-[#B84F70] hover:text-[#9F5B69] transition-transform duration-300 ease-out hover:-translate-y-1 border-1 border-[#BFAEA5]"
-          >
-            Logout
-          </button>
-        </div>
-      </nav>
-    </div>
+        <NavLink
+          to="/"
+          className="flex items-center gap-3 px-4 py-2 rounded-xl text-[#5D4542] hover:bg-[#FCEBF0] hover:text-[#A63D61] transition-all text-sm"
+        >
+          <CgWebsite size={19} />
+          View Website
+        </NavLink>
+
+        <button
+          onClick={handleLogout}
+          style={{
+            backgroundImage: `url(${assets.wallpaper_2})`,
+          }}
+          className="flex items-center justify-center gap-3 w-full py-2.5 rounded-xl bg-[#F8DDE5] text-[#A63D61] text-sm font-semibold hover:bg-[#EFC3D0] transition-all duration-200"
+        >
+          <FiLogOut size={18} />
+          Logout
+        </button>
+      </div>
+    </aside>
   );
 };
 
