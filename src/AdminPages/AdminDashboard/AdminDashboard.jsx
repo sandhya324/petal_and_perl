@@ -80,7 +80,7 @@ function AdminDashboard() {
     {
       icon: Package,
       title: "Products",
-      value: "24",
+      value: "13",
       color: "bg-[#e9e8fa]",
     },
     {

@@ -38,6 +38,9 @@ import AdminDashboard from "./AdminPages/AdminDashboard/AdminDashboard.jsx";
 import ProtectedAdminRoute from "./AdminPages/ProtectedAdminRoute/ProtectedAdminRoute.jsx";
 import AddProduct from "./AdminPages/AddProduct/AddProduct.jsx";
 import AdminProfile from "./AdminPages/AdminProfile/AdminProfile.jsx";
+import AdminProducts from "./AdminPages/AdminProducts/AdminProducts.jsx";
+
+import RecentlyDeleted from "./AdminPages/RecentlyDeleted/RecentlyDeleted.jsx";
 
 const AppContent = ({
   showLogin,
@@ -78,46 +81,15 @@ const AppContent = ({
 
         <Route element={<ProtectedAdminRoute />}>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
-
           <Route path="/admin/add-product" element={<AddProduct />} />
           <Route path="/admin/admin-profile" element={<AdminProfile />} />
+          <Route path="/admin/admin-products" element={<AdminProducts />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/my-orders" element={<MyOrders />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/user-dashboard" element={<UserDashboard />} />
+          <Route path="/admin/recently-deleted" element={<RecentlyDeleted />} />
         </Route>
-
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/my-orders"
-          element={
-            <ProtectedRoute>
-              <MyOrders />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/wishlist"
-          element={
-            <ProtectedRoute>
-              <Wishlist />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/user-dashboard"
-          element={
-            <ProtectedRoute>
-              <UserDashboard />
-            </ProtectedRoute>
-          }
-        />
 
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/shipping-address" element={<ShippingAddress />} />

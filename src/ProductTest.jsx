@@ -4,9 +4,7 @@ import { getProducts, updateProduct } from "./api";
 function ProductTest() {
 
     const [products, setProducts] = useState([]);
-
     const [loading, setLoading] = useState(true);
-
     const [error, setError] = useState("");
 
     // Stores the product currently being edited

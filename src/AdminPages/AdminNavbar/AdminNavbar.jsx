@@ -46,8 +46,8 @@ const AdminNavbar = () => {
       </div>
 
       {/* Main Navigation */}
-      <div className="mt-4 flex-1">
-        <p className="text-xs font-bold tracking-widest text-[#8D6B68] uppercase mb-3 px-3">
+      <div className="mt-3 flex-1">
+        <p className="text-xs font-bold tracking-widest text-[#8D6B68] uppercase mb-2 px-3">
           Main Menu
         </p>
 
@@ -69,7 +69,7 @@ const AdminNavbar = () => {
           </NavLink>
 
           <NavLink
-            to="/admin/add-product"
+            to="/admin/admin-products"
             className={({ isActive }) =>
               `flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-200
               ${
@@ -161,8 +161,8 @@ const AdminNavbar = () => {
       </div>
 
       {/* Bottom Actions */}
-      <div className="border-t border-[#DCC4C0] pt-3 mt-2 flex flex-col gap-2 shrink-0">
-        <p className="text-xs font-bold tracking-widest text-[#8D6B68] uppercase px-3 mb-1">
+      <div className="border-t border-[#DCC4C0] pt-2 mt-1 flex flex-col gap-2 shrink-0">
+        <p className="text-xs font-bold tracking-widest text-[#8D6B68] uppercase px-3 ">
           Other
         </p>
 
@@ -179,7 +179,7 @@ const AdminNavbar = () => {
           style={{
             backgroundImage: `url(${assets.wallpaper_2})`,
           }}
-          className="flex items-center justify-center gap-3 w-full py-2.5 rounded-xl bg-[#F8DDE5] text-[#A63D61] text-sm font-semibold hover:bg-[#EFC3D0] transition-all duration-200"
+          className="flex items-center justify-center gap-3 w-full py-2 rounded-xl bg-[#F8DDE5] text-[#A63D61] text-sm font-semibold hover:bg-[#EFC3D0] transition-all duration-200"
         >
           <FiLogOut size={18} />
           Logout

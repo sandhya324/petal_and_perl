@@ -186,7 +186,7 @@ export async function getMyOrders(token) {
   return data.orders;
 }
 
-// POST product
+// Add product
 export async function addProduct(productData) {
   const response = await fetch(`${API_URL}/api/products`, {
     method: "POST",
@@ -206,3 +206,88 @@ export async function addProduct(productData) {
 
   return data;
 }
+
+
+export const deleteProduct = async (id) => {
+  const response = await fetch(
+    `${API_URL}/api/products/${id}/delete`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to delete product");
+  }
+
+  return data;
+};
+
+
+
+
+
+// Soft delete
+export const softDelete = async (id) => {
+  const response = await fetch(
+    `${API_URL}/api/products/${id}/delete`,
+    { method: "PATCH" }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.message);
+  return data;
+};
+
+
+// Get recently deleted products
+export const getRecentlyDeleted = async () => {
+  const response = await fetch(
+    `${API_URL}/api/products/recently-deleted`
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to fetch deleted products");
+  }
+
+  return result.data;
+};
+
+
+
+// Restore product
+export const restoreProduct = async (id) => {
+  const response = await fetch(
+    `${API_URL}/api/products/${id}/restore`,
+    { method: "PATCH" }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.message);
+
+  return data;
+};
+
+// Permanently delete
+export const permanentlyDeleteProduct = async (id) => {
+  const response = await fetch(
+    `${API_URL}/api/products/${id}/permanent`,
+    { method: "DELETE" }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) throw new Error(data.message);
+
+  return data;
+};
+

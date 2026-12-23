@@ -80,10 +80,6 @@ function AddProduct() {
                 {/* Page Heading */}
                 <div className="text-center mb-10">
 
-                    <p className="text-sm uppercase tracking-[0.25em] text-[#B84F70] mb-3">
-                        Petal & Purl Admin
-                    </p>
-
                     <h2 className="text-3xl sm:text-4xl font-semibold text-[#4A3835]">
                         Add New Product
                     </h2>
@@ -91,9 +87,7 @@ function AddProduct() {
                     <p className="text-[#9F777D] mt-3 text-sm">
                         Add a new handmade creation to your collection.
                     </p>
-
-                    <div className="w-16 h-1 bg-[#C9828F] rounded-full mx-auto mt-5"></div>
-
+                    
                 </div>
 
                 {/* Form Card */}
@@ -234,6 +228,7 @@ function AddProduct() {
                         <button
                             type="submit"
                             disabled={loading}
+                            onClick={()=>Navigate("/admin/admin-products")}
                             className="w-full bg-[#B84F70] hover:bg-[#9F3F5D] text-white font-medium py-3.5 rounded-lg transition duration-300 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             {loading ? "Adding Product..." : "+ Add Product"}
