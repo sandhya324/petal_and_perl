@@ -47,11 +47,9 @@ export async function getProducts() {
 export async function updateProduct(id, productData) {
   const response = await fetch(`${API_URL}/api/products/${id}`, {
     method: "PUT",
-
     headers: {
       "Content-Type": "application/json",
     },
-
     body: JSON.stringify(productData),
   });
 

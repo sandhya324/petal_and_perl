@@ -5,6 +5,8 @@ import {
   permanentlyDeleteProduct,
 } from "../../api";
 
+import { Undo2 } from "lucide-react";
+
 const RecentlyDeleted = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,9 +14,10 @@ const RecentlyDeleted = () => {
   const fetchDeletedProducts = async () => {
     try {
       const result = await getRecentlyDeleted();
-      setProducts(result.data || []);
+      setProducts(result || []);
+
     } catch (error) {
-      console.error(error);
+      console.error("Fetch deleted products error:", error);
     } finally {
       setLoading(false);
     }
@@ -69,9 +72,9 @@ const RecentlyDeleted = () => {
           <p className="text-gray-500">No recently deleted products.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow overflow-x-auto">
+        <div className="bg-white rounded-xl shadow overflow-x-auto mt-10">
           <table className="w-full text-left">
-            <thead className="bg-pink-50">
+            <thead className="text-[#9F5B69]">
               <tr>
                 <th className="p-4">Product</th>
                 <th className="p-4">Price</th>
@@ -80,12 +83,12 @@ const RecentlyDeleted = () => {
               </tr>
             </thead>
 
-            <tbody>
+            <tbody className="text-[#F5E3E6]">
               {products.map((product) => (
                 <tr key={product._id} className="border-t">
-                  <td className="p-4 font-medium">{product.name}</td>
+                  <td className="p-4 font-medium text-[#9F5B69]" >{product.name}</td>
 
-                  <td className="p-4">₹{product.price}</td>
+                  <td className="p-4 text-gray-500">₹{product.price}</td>
 
                   <td className="p-4 text-gray-500">
                     {product.deletedAt
@@ -97,7 +100,7 @@ const RecentlyDeleted = () => {
                     <div className="flex gap-3">
                       <button
                         onClick={() => handleRestore(product._id)}
-                        className="bg-green-100 text-green-700 px-3 py-2 rounded-lg hover:bg-green-200"
+                        className="flex gap-1 items-center bg-green-100 text-green-700 px-4 py-2 rounded-lg hover:bg-green-200"
                       >
                         <Undo2 size={16} />
                         Undo

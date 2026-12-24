@@ -17,6 +17,9 @@ import img_14 from './img_14.jpg';
 import img_15 from './img_15.jpg';
 import img_16 from './img_16.jpg';
 import img_18 from './img_18.jpg';
+import img_19 from './img_19.jpg';
+import img_20 from './img_20.jpg';
+import img_21 from './img_21.jpg';
 
 
 import ribbon from './ribbon.png'
@@ -50,6 +53,9 @@ export const assets ={
     img_15,
     img_16,
     img_18,
+    img_19,
+    img_20,
+    img_21,
 
     ribbon,
     story_img,
