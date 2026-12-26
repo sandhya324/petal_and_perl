@@ -3,25 +3,38 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import ShippingAddress from "./ShippingAddress.jsx";
 import { placeOrder } from "../../api.js";
+import { useCart } from "../../Context/CartContext";
 
 function Checkout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { clearCart } = useCart();
 
   // Receive product and quantity from Buy Now
-  const { product, quantity = 1 } = location.state || {};
+  const {
+    product,
+    quantity = 1,
+    cartItems = [],
+    source,
+  } = location.state || {};
+
+  const isCartCheckout = source === "cart";
+
+  const checkoutItems = isCartCheckout
+    ? cartItems
+    : product
+      ? [{ ...product, quantity: Number(quantity) }]
+      : [];
 
   const [shippingAddress, setShippingAddress] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   // If no product is selected
-  if (!product) {
+  if (checkoutItems.length === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
-        <h2 className="text-xl font-semibold">
-          No product selected
-        </h2>
+        <h2 className="text-xl font-semibold">No product selected</h2>
 
         <button
           onClick={() => navigate("/collections")}
@@ -34,10 +47,12 @@ function Checkout() {
   }
 
   // Calculate displayed prices
-  const subtotal = product.price * Number(quantity);
+  const subtotal = checkoutItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
 
-  // Keep this consistent with the backend shippingFee
-  const shippingFee = 50;
+  const shippingFee = subtotal >= 999 ? 0 : 60;
 
   const totalAmount = subtotal + shippingFee;
 
@@ -72,17 +87,15 @@ function Checkout() {
           city: shippingAddress.city,
           state: shippingAddress.state,
           pincode: shippingAddress.pincode,
-          addressType: shippingAddress.addressType
+          addressType: shippingAddress.addressType,
         },
 
-        items: [
-          {
-            productId: product._id,
-            quantity: Number(quantity)
-          }
-        ],
+        items: checkoutItems.map((item) => ({
+          productId: item._id,
+          quantity: Number(item.quantity),
+        })),
 
-        paymentMethod: "COD"
+        paymentMethod: "COD",
       };
 
       console.log("Sending order:", orderData);
@@ -93,53 +106,44 @@ function Checkout() {
       console.log("Order response:", result);
 
       if (!result.success || !result.order) {
-        throw new Error(
-          result.message || "Unable to place your order."
-        );
+        throw new Error(result.message || "Unable to place your order.");
       }
+
+      // Clear basket only after successful cart checkout
+if (isCartCheckout) {
+  clearCart();
+}
 
       // Navigate to confirmation with saved order
       navigate("/order-confirmation", {
         state: {
-          order: result.order
+          order: result.order,
         },
-        replace: true
+        replace: true,
       });
-
     } catch (err) {
       console.error("Place order error:", err);
 
-      setError(
-        err.message || "Something went wrong while placing your order."
-      );
-
+      setError(err.message || "Something went wrong while placing your order.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F0E2E5] py-10 px-4">
-
+    <div className="min-h-screen py-10 px-4">
       {!shippingAddress ? (
-
         // STEP 1: Shipping Address Form
-        <ShippingAddress
-          onContinue={handleAddressContinue}
-        />
-
+        <ShippingAddress onContinue={handleAddressContinue} />
       ) : (
-
         // STEP 2: Confirm Address and Order Summary
         <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm">
-
           <h2 className="text-2xl font-semibold mb-4">
             Confirm Your Delivery Address
           </h2>
 
           {/* Delivery Address */}
           <div className="text-gray-700 leading-7">
-
             <p>{shippingAddress.fullName}</p>
 
             <p>{shippingAddress.phone}</p>
@@ -147,21 +151,16 @@ function Checkout() {
             <p>{shippingAddress.email}</p>
 
             <p>
-              {shippingAddress.house},{" "}
-              {shippingAddress.street}
+              {shippingAddress.house}, {shippingAddress.street}
             </p>
 
-            {shippingAddress.landmark && (
-              <p>{shippingAddress.landmark}</p>
-            )}
+            {shippingAddress.landmark && <p>{shippingAddress.landmark}</p>}
 
             <p>
-              {shippingAddress.city},{" "}
-              {shippingAddress.state}
+              {shippingAddress.city}, {shippingAddress.state}
             </p>
 
             <p>{shippingAddress.pincode}</p>
-
           </div>
 
           {/* Edit Address */}
@@ -175,36 +174,29 @@ function Checkout() {
           <hr className="my-5" />
 
           {/* Order Summary */}
-          <h3 className="text-xl font-semibold mb-4">
-            Order Summary
-          </h3>
+          <h3 className="text-xl font-semibold mb-4">Order Summary</h3>
 
-          <div className="flex justify-between gap-4">
-            <span>
-              {product.name} × {quantity}
-            </span>
+          {checkoutItems.map((item) => (
+            <div key={item._id} className="flex justify-between gap-4 mb-3">
+              <span>
+                {item.name} × {item.quantity}
+              </span>
 
-            <span>
-              ₹{subtotal}
-            </span>
-          </div>
-
+              <span>
+                ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+              </span>
+            </div>
+          ))}
           <div className="flex justify-between mt-3">
-            <span>Shipping</span>
-
-            <span>
-              ₹{shippingFee}
-            </span>
+            <span>{shippingFee === 0 ? "Free" : `₹${shippingFee}`}</span>
           </div>
 
           <hr className="my-4" />
 
           {/* Total */}
           <div className="flex justify-between font-semibold text-lg">
-            <span>Total</span>
-
             <span className="text-[#9F5B69]">
-              ₹{totalAmount}
+              ₹{totalAmount.toLocaleString("en-IN")}
             </span>
           </div>
 
@@ -214,11 +206,7 @@ function Checkout() {
           </p>
 
           {/* Error Message */}
-          {error && (
-            <p className="text-red-500 text-sm mt-4">
-              {error}
-            </p>
-          )}
+          {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
 
           {/* Place Order Button */}
           <button
@@ -228,10 +216,8 @@ function Checkout() {
           >
             {loading ? "Placing Order..." : "Place Order"}
           </button>
-
         </div>
       )}
-
     </div>
   );
 }

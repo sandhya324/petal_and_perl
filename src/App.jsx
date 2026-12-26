@@ -29,18 +29,17 @@ import OrderTracking from "./pages/OrderTracking/OrderTracking";
 import Checkout from "./components/checkout/Checkout.jsx";
 import ShippingAddress from "./components/checkout/ShippingAddress.jsx";
 
-import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
-import ProductTest from "./ProductTest";
-
+import ProtectedAdminRoute from "./AdminPages/ProtectedAdminRoute/ProtectedAdminRoute.jsx";
 import AdminNavbar from "./AdminPages/AdminNavbar/AdminNavbar.jsx";
 import AdminLogin from "./AdminPages/AdminLogin/AdminLogin.jsx";
 import AdminDashboard from "./AdminPages/AdminDashboard/AdminDashboard.jsx";
-import ProtectedAdminRoute from "./AdminPages/ProtectedAdminRoute/ProtectedAdminRoute.jsx";
 import AddProduct from "./AdminPages/AddProduct/AddProduct.jsx";
 import AdminProfile from "./AdminPages/AdminProfile/AdminProfile.jsx";
 import AdminProducts from "./AdminPages/AdminProducts/AdminProducts.jsx";
-
+import AdminOrders from "./AdminPages/AdminOrders/AdminOrders.jsx";
 import RecentlyDeleted from "./AdminPages/RecentlyDeleted/RecentlyDeleted.jsx";
+
+import ProductTest from "./ProductTest";
 
 const AppContent = ({
   showLogin,
@@ -49,11 +48,27 @@ const AppContent = ({
   setLoginState,
   user,
   setUser,
+  pendingAction,
+  setPendingAction,
 }) => {
   const location = useLocation();
 
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isAdminLogin = location.pathname === "/admin/login";
+
+  // Continue the action requested before login
+  const handleLoginSuccess = () => {
+    if (typeof pendingAction === "function") {
+      const action = pendingAction;
+
+      setPendingAction(null);
+      action();
+
+      return true;
+    }
+
+    return false;
+  };
 
   return (
     <>
@@ -71,12 +86,24 @@ const AppContent = ({
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/collections" element={<Collections />} />
-        <Route path="/product/:id" element={<ProductDetails />} />
+
+        <Route
+          path="/product/:id"
+          element={
+            <ProductDetails
+              setShowLogin={setShowLogin}
+              setLoginState={setLoginState}
+              setPendingAction={setPendingAction}
+            />
+          }
+        />
+
         <Route path="/ourstory" element={<OurStory />} />
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/cart" element={<Cart />} />
 
+        {/* Admin routes */}
         <Route path="/admin/login" element={<AdminLogin />} />
 
         <Route element={<ProtectedAdminRoute />}>
@@ -84,17 +111,22 @@ const AppContent = ({
           <Route path="/admin/add-product" element={<AddProduct />} />
           <Route path="/admin/admin-profile" element={<AdminProfile />} />
           <Route path="/admin/admin-products" element={<AdminProducts />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/my-orders" element={<MyOrders />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/user-dashboard" element={<UserDashboard />} />
+          <Route path="/admin/admin-orders" element={<AdminOrders />} />
           <Route path="/admin/recently-deleted" element={<RecentlyDeleted />} />
         </Route>
 
+        {/* User routes */}
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/my-orders" element={<MyOrders />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/user-dashboard" element={<UserDashboard />} />
+
+        {/* Checkout and order routes */}
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/shipping-address" element={<ShippingAddress />} />
         <Route path="/order-confirmation" element={<OrderConfirmation />} />
         <Route path="/order-tracking/:orderId" element={<OrderTracking />} />
+
         <Route path="/test-api" element={<ProductTest />} />
       </Routes>
 
@@ -102,6 +134,7 @@ const AppContent = ({
         <>
           <Footer />
           <CartButton />
+
           <ScrollTop />
 
           {showLogin && (
@@ -110,6 +143,8 @@ const AppContent = ({
               currState={loginState}
               setLoginState={setLoginState}
               setUser={setUser}
+              onLoginSuccess={handleLoginSuccess}
+              setPendingAction={setPendingAction}
             />
           )}
         </>
@@ -121,10 +156,19 @@ const AppContent = ({
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
   const [loginState, setLoginState] = useState("login");
+
+  // Stores the action a guest wants to perform after logging in
+  const [pendingAction, setPendingAction] = useState(null);
+
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem("user");
 
-    return savedUser ? JSON.parse(savedUser) : null;
+    try {
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch (error) {
+      console.error("Error loading user:", error);
+      return null;
+    }
   });
 
   return (
@@ -139,6 +183,8 @@ const App = () => {
               setLoginState={setLoginState}
               user={user}
               setUser={setUser}
+              pendingAction={pendingAction}
+              setPendingAction={setPendingAction}
             />
           </AuthProvider>
         </BrowserRouter>

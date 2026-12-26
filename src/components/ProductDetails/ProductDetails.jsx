@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 
 import { useWishlist } from "../../Context/WishlistContext";
 import { useCart } from "../../Context/CartContext";
+import { useAuth } from "../../Context/AuthContext";
 
 import { assets } from "../../assets/assets";
 import { getProductById } from "../../api";
@@ -12,9 +12,14 @@ import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { GrSecure } from "react-icons/gr";
 import { MdOutlineEco } from "react-icons/md";
 
-const ProductDetails = () => {
-
+const ProductDetails = ({
+  setShowLogin,
+  setLoginState,
+  setPendingAction,
+}) => {
   const navigate = useNavigate();
+
+  const { isAuthenticated } = useAuth();
 
   // Get product ID from URL
   const { id } = useParams();
@@ -36,8 +41,12 @@ const ProductDetails = () => {
 
   // Wishlist context
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const isWishlisted = product ? isInWishlist(product._id) : false;
 
+  const isWishlisted = product
+    ? isInWishlist(product._id)
+    : false;
+
+    
   // Description tabs
   const [showData, setShowData] = useState(true);
   const [showData1, setShowData1] = useState(false);
@@ -56,7 +65,6 @@ const ProductDetails = () => {
         setQuantity(1);
       } catch (error) {
         console.error("Error fetching product:", error);
-
         setError(error.message);
       } finally {
         setLoading(false);
@@ -69,15 +77,60 @@ const ProductDetails = () => {
   // Increase quantity
   const increaseQuantity = () => {
     if (quantity < product.stock) {
-      setQuantity(quantity + 1);
+      setQuantity((prev) => prev + 1);
     }
   };
 
   // Decrease quantity
   const decreaseQuantity = () => {
     if (quantity > 1) {
-      setQuantity(quantity - 1);
+      setQuantity((prev) => prev - 1);
     }
+  };
+
+  // Open login popup
+  const openLoginPopup = (action) => {
+    setPendingAction(() => action);
+    setLoginState("login");
+    setShowLogin(true);
+  };
+
+  // Add to Basket
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      openLoginPopup(() => {
+        addToCart(product, quantity);
+      });
+
+      return;
+    }
+
+    addToCart(product, quantity);
+  };
+
+  // Buy Now
+  const handleBuyNow = () => {
+    if (!isAuthenticated) {
+      openLoginPopup(() => {
+        navigate("/checkout", {
+          state: {
+            product,
+            quantity,
+            source: "buy-now",
+          },
+        });
+      });
+
+      return;
+    }
+
+    navigate("/checkout", {
+      state: {
+        product,
+        quantity,
+        source: "buy-now",
+      },
+    });
   };
 
   // Loading UI
@@ -93,7 +146,9 @@ const ProductDetails = () => {
   if (error || !product) {
     return (
       <div className="text-center py-20">
-        <p className="text-red-500">{error || "Product not found"}</p>
+        <p className="text-red-500">
+          {error || "Product not found"}
+        </p>
 
         <Link
           to="/collections"
@@ -107,8 +162,8 @@ const ProductDetails = () => {
 
   return (
     <div className="px-10 py-8 max-[600px]:px-4">
-      {/* Breadcrumb */}
 
+      {/* Breadcrumb */}
       <div className="text-sm text-[#746966] mb-8">
         <Link to="/" className="hover:text-[#9F5B69]">
           Home
@@ -122,22 +177,23 @@ const ProductDetails = () => {
 
         <span className="mx-2">›</span>
 
-        <span className="text-[#9F5B69]">{product.name}</span>
+        <span className="text-[#9F5B69]">
+          {product.name}
+        </span>
       </div>
 
       <div className="mx-auto grid grid-cols-3 gap-10 max-[900px]:grid-cols-1">
-        {/* Product Image */}
 
+        {/* Product Image */}
         <div className="bg-[#EDE3DA] rounded-3xl p-5">
           <img
-            src={assets[product.image]}
+            src={assets[product.image] || product.image}
             alt={product.name}
             className="rounded-2xl w-full object-cover"
           />
         </div>
 
         {/* Product Information */}
-
         <div>
           <p className="inline-block px-4 py-2 rounded-full bg-[#F5E3E6] text-[#9F5B69] text-xs font-medium tracking-wider uppercase">
             {product.category}
@@ -151,24 +207,31 @@ const ProductDetails = () => {
             ₹{product.price}
           </p>
 
-          <p className="text-sm text-[#746966] mt-2">Inclusive of all taxes</p>
+          <p className="text-sm text-[#746966] mt-2">
+            Inclusive of all taxes
+          </p>
 
+          {/* Stock Status */}
           <div className="flex items-center gap-2 mt-6">
             <span
               className={`w-2 h-2 rounded-full ${
-                product.stock > 0 ? "bg-[#8A9A7B]" : "bg-red-500"
+                product.stock > 0
+                  ? "bg-[#8A9A7B]"
+                  : "bg-red-500"
               }`}
-            ></span>
+            />
 
             <span className="text-[#4A3835]">
-              {product.stock > 0 ? "In Stock" : "Out of Stock"}
+              {product.stock > 0
+                ? "In Stock"
+                : "Out of Stock"}
             </span>
           </div>
 
           {/* Description Tabs */}
-
           <div className="mt-10">
             <div className="flex gap-8 border-b border-[#D8C9BE]">
+
               <button
                 onClick={() => {
                   setShowData(true);
@@ -222,7 +285,9 @@ const ProductDetails = () => {
                 </p>
 
                 <div className="bg-[#EDE3DA] rounded-3xl p-5 shadow-xl">
-                  <h1 className="text-xl text-[#C9828F]">📝 Special Notes</h1>
+                  <h1 className="text-xl text-[#C9828F]">
+                    📝 Special Notes
+                  </h1>
 
                   <p className="text-[#746966] leading-7 mt-5">
                     1. Every piece is individually handcrafted, so no two pieces
@@ -258,9 +323,9 @@ const ProductDetails = () => {
         </div>
 
         {/* Purchase Section */}
-
         <div>
           <div className="bg-[#FFFDFC] rounded-3xl p-7 shadow-sm">
+
             <p className="text-3xl font-semibold text-[#C9828F]">
               ₹{product.price}
             </p>
@@ -270,9 +335,10 @@ const ProductDetails = () => {
             </p>
 
             {/* Quantity */}
-
             <div className="flex items-center justify-between mt-8">
-              <span className="font-medium text-[#4A3835]">QUANTITY</span>
+              <span className="font-medium text-[#4A3835]">
+                QUANTITY
+              </span>
 
               <div className="flex items-center border border-[#E3D8D0] rounded-full overflow-hidden">
                 <button
@@ -282,7 +348,9 @@ const ProductDetails = () => {
                   -
                 </button>
 
-                <span className="px-4 text-[#4A3835]">{quantity}</span>
+                <span className="px-4 text-[#4A3835]">
+                  {quantity}
+                </span>
 
                 <button
                   onClick={increaseQuantity}
@@ -294,27 +362,33 @@ const ProductDetails = () => {
               </div>
             </div>
 
-            {/* Add to Cart */}
-
+            {/* Add to Basket */}
             <div className="flex gap-3 mt-7">
               <button
-                onClick={() => addToCart(product, quantity)}
+                onClick={handleAddToCart}
                 disabled={product.stock === 0}
                 className="flex-1 py-3 rounded-full border border-[#C9B0A8] text-[#4A3835] font-medium hover:border-[#9F5B69] disabled:opacity-50"
                 style={{
-                  backgroundColor: product.stock === 0 ? "#999" : "#B84F70",
+                  backgroundColor:
+                    product.stock === 0 ? "#999" : "#B84F70",
                   color: "white",
-                  cursor: product.stock === 0 ? "not-allowed" : "pointer",
+                  cursor:
+                    product.stock === 0 ? "not-allowed" : "pointer",
                 }}
               >
-                {product.stock === 0 ? "Out of Stock" : "🛒 Add to Basket"}
+                {product.stock === 0
+                  ? "Out of Stock"
+                  : "🛒 Add to Basket"}
               </button>
 
+              {/* Wishlist */}
               <button
                 type="button"
                 onClick={() => toggleWishlist(product)}
                 aria-label={
-                  isWishlisted ? "Remove from wishlist" : "Add to wishlist"
+                  isWishlisted
+                    ? "Remove from wishlist"
+                    : "Add to wishlist"
                 }
                 className="w-12 rounded-full border border-[#E3D8D0] flex items-center justify-center text-[#9F5B69] hover:bg-[#F5E3E6]"
               >
@@ -327,10 +401,9 @@ const ProductDetails = () => {
             </div>
 
             {/* Buy Now */}
-
             <button
-              onClick={() => navigate("/checkout", { state: { product, quantity } })}
-
+              type="button"
+              onClick={handleBuyNow}
               disabled={product.stock === 0}
               className="w-full mt-5 py-3 rounded-full bg-[#B0886A] text-white font-semibold hover:bg-[#9F5B69] disabled:opacity-50"
             >
@@ -338,8 +411,8 @@ const ProductDetails = () => {
             </button>
 
             {/* Features */}
-
             <div className="mt-8 space-y-5 text-sm text-[#746966]">
+
               <div className="flex gap-2 items-center">
                 <GrSecure />
                 <p>Secure Checkout</p>
@@ -354,6 +427,7 @@ const ProductDetails = () => {
                 <MdOutlineEco />
                 <p>Eco-Friendly Yarn</p>
               </div>
+
             </div>
           </div>
         </div>

@@ -66,14 +66,18 @@ export async function updateProduct(id, productData) {
 export async function getProductById(id) {
   const response = await fetch(`${API_URL}/api/products/${id}`);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch product");
-  }
-
   const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || "Failed to fetch product"
+    );
+  }
 
   return result.data;
 }
+
+
 
 // New customer profile API
 
@@ -289,3 +293,32 @@ export const permanentlyDeleteProduct = async (id) => {
   return data;
 };
 
+// Get all orders (Admin)
+export const getAllOrders = async () => {
+  const response = await axios.get(
+    `${API_URL}/admin/admin-orders`,
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+
+// Update order status (Admin)
+export const updateOrderStatus = async (id, status) => {
+  const response = await axios.put(
+    `${API_URL}/admin/admin-orders/${id}/status`,
+    { status },
+    {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+      },
+    }
+  );
+
+  return response.data;
+};

@@ -6,6 +6,7 @@ export const CartProvider = ({ children }) => {
 
     // STEP 1: Load cart data from localStorage
     const [cartItems, setCartItems] = useState(() => {
+        
         try {
             const savedCart = localStorage.getItem("cartItems");
 

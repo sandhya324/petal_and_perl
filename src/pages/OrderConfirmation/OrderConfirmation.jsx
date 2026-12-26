@@ -24,7 +24,7 @@ function OrderConfirmation() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF8F4] py-16 px-4">
+    <div className="min-h-screen py-16 px-4">
       <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm p-8">
         {/* Success icon */}
         <div className="text-center">
@@ -41,7 +41,7 @@ function OrderConfirmation() {
           <p className="text-gray-500">Little things, lovingly looped.</p>
         </div>
 
-        <hr className="my-8" />
+        <hr className="my-8 text-[#9F5B69]" />
 
         {/* Order ID */}
         <div className="text-center">
@@ -50,7 +50,7 @@ function OrderConfirmation() {
           <h2 className="text-lg font-semibold mt-1">{order._id}</h2>
         </div>
 
-        <hr className="my-8" />
+        <hr className="my-8 text-[#9F5B69]" />
 
         {/* Products */}
         <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
@@ -59,7 +59,7 @@ function OrderConfirmation() {
           {order.items.map((item, index) => (
             <div
               key={item.product || index}
-              className="flex justify-between items-center border-b pb-3"
+              className="flex justify-between items-center border-b pb-3 text-[#9F5B69]"
             >
               <div>
                 <h3 className="font-medium">{item.name}</h3>
@@ -81,7 +81,7 @@ function OrderConfirmation() {
           <span className="text-[#9F5B69]">₹{order.totalAmount}</span>
         </div>
 
-        <hr className="my-8" />
+        <hr className="my-8 text-[#9F5B69]" />
 
         {/* Shipping Address */}
         <h2 className="text-xl font-semibold mb-3">Delivery Address</h2>
@@ -97,7 +97,7 @@ function OrderConfirmation() {
           <p>PIN: {order.shippingAddress.pincode}</p>
         </div>
 
-        <hr className="my-8" />
+        <hr className="my-8 text-[#9F5B69]" />
 
         {/* Payment details */}
         <div className="flex justify-between">
